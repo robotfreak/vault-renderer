@@ -173,9 +173,11 @@ def index():
 @app.route('/vault/<path:filename>')
 def vault_file(filename):
     """Vault Markdown-Dateien rendern oder Ordner auflisten"""
-    filepath = os.path.join(VAULT_PATH, filename)
+    # Erst ".." auflösen, dann prüfen: Nichts außerhalb des Vaults ausliefern
+    root = os.path.abspath(VAULT_PATH)
+    filepath = os.path.abspath(os.path.join(root, filename))
     
-    if not filepath.startswith(VAULT_PATH):
+    if filepath != root and not filepath.startswith(root + os.sep):
         abort(403)
     
     # Wenn es ein Ordner ist, zeige die .md Dateien darin
