@@ -1,12 +1,13 @@
+# Vorlage für /etc/systemd/system/vault-renderer.service, Installation siehe README.
 [Unit]
 Description=vault-renderer — Obsidian Vault Web-Interface
 After=network.target
 
 [Service]
 Type=simple
-User=pi
-WorkingDirectory=/home/pi/vault-renderer
-ExecStart=/home/pi/vault-renderer/venv/bin/python app.py
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/venv/bin/python app.py
 Restart=always
 RestartSec=5
 

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """
-Repair-Café Vault Renderer
-Rendert den Obsidian Vault (20-Bereiche/Repair-Cafe) als Web-Interface
+Vault Renderer
+Rendert einen Obsidian Vault (oder einen Ordner daraus) als Web-Interface.
+Einstellungen kommen aus .env neben app.py, siehe .env.example.
 """
 
 from flask import Flask, render_template, send_from_directory, abort, url_for
 import os
+import sys
 import markdown
 import re
+from pathlib import Path
+from dotenv import load_dotenv
 
 
 def convert_obsidian_links(text, base_path=''):
@@ -151,8 +155,37 @@ def convert_obsidian_links(text, base_path=''):
 
 app = Flask(__name__)
 
-# Konfiguration
-VAULT_PATH = '/home/pi/repair-cafe/vault/20-Bereiche/Repair-Cafe'
+# Konfiguration: .env neben app.py oder Umgebungsvariablen
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, '.env'))
+
+
+def vault_path_from_env():
+    """Absoluter Pfad zum Vault; relative Angaben gelten ab dem Programmordner"""
+    value = os.getenv('VAULT_PATH')
+    if not value:
+        sys.exit('VAULT_PATH fehlt. In .env neben app.py eintragen, siehe .env.example')
+    path = os.path.normpath(os.path.join(BASE_DIR, os.path.expanduser(value)))
+    if not os.path.isdir(path):
+        sys.exit(f'VAULT_PATH ist kein Ordner: {path}')
+    return path
+
+
+VAULT_PATH = vault_path_from_env()
+VAULT_TITLE = os.getenv('VAULT_TITLE') or os.path.basename(VAULT_PATH)
+HOST = os.getenv('HOST') or '0.0.0.0'
+PORT = int(os.getenv('PORT') or 8054)
+
+
+@app.context_processor
+def navigation():
+    """Titel und Menü für alle Seiten: Ordner der obersten Ebene mit Markdown-Dateien, ohne Nummer davor"""
+    folders = sorted(d.name for d in Path(VAULT_PATH).iterdir()
+                     if d.is_dir() and not d.name.startswith('.') and any(d.rglob('*.md')))
+    return {
+        'vault_title': VAULT_TITLE,
+        'vault_folders': [(name, re.sub(r'^\d+-', '', name)) for name in folders],
+    }
 
 
 @app.route('/')
@@ -165,9 +198,9 @@ def index():
         # ERST Links konvertieren, DANN Markdown rendern!
         content = convert_obsidian_links(content)
         html = markdown.markdown(content, extensions=['tables', 'fenced_code'])
-        return render_template('page.html', title='Repair-Café Verwaltung', content=html)
+        return render_template('page.html', title=VAULT_TITLE, content=html)
     else:
-        return render_template('index.html', vault_path=VAULT_PATH)
+        return render_template('index.html')
 
 
 @app.route('/vault/<path:filename>')
@@ -211,4 +244,4 @@ def static_file(filename):
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8054, debug=False)
+    app.run(host=HOST, port=PORT, debug=False)

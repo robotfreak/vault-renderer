@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Repair-Café Verwaltung{% endblock %}</title>
+    <title>{% block title %}{{ vault_title }}{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         .theme-toggle { cursor: pointer; border: none; background: transparent; color: inherit; font-size: 1.2rem; }
@@ -31,7 +31,7 @@
   <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
       <div class="container">
-        <a class="navbar-brand" href="/">🏢 Repair-Café Verwaltung</a>
+        <a class="navbar-brand" href="/">🏢 {{ vault_title }}</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -40,24 +40,11 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/">🏠 Übersicht</a>
                 </li>
+                {% for name, label in vault_folders %}
                 <li class="nav-item">
-                    <a class="nav-link" href="/vault/01-Tutorials">📚 Tutorials</a>
+                    <a class="nav-link" href="/vault/{{ name }}">{{ label }}</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/vault/02-Treffen">📅 Treffen</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/vault/03-Werkzeug">🔧 Werkzeug</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/vault/04-Geraete">📱 Geräte</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/vault/05-Workshops">🎓 Workshops</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/vault/06-Vorlagen">📝 Vorlagen</a>
-                </li>
+                {% endfor %}
             </ul>
             <ul class="navbar-nav">
                 <li class="nav-item">
