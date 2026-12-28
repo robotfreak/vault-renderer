@@ -17,6 +17,7 @@ Obsidian Vault Web-Interface — Rendert Markdown-Vaults als durchsuchbare Web-O
 # Installation
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
+cp .env.example .env      # VAULT_PATH eintragen
 
 # Starten
 venv/bin/python app.py
@@ -30,6 +31,7 @@ http://localhost:8054
 ```
 vault-renderer/
 ├── app.py                 # Flask-Anwendung
+├── .env.example           # Vorlage für die Einstellungen
 ├── requirements.txt       # Python-Abhängigkeiten
 ├── templates/             # HTML-Templates
 │   ├── base.html         # Layout mit Navigation
@@ -42,16 +44,25 @@ vault-renderer/
 
 ## ⚙️ Konfiguration
 
-In `app.py` den `VAULT_PATH` anpassen:
+Alle Einstellungen stehen in `.env` neben `app.py` (nicht in Git, Vorlage `.env.example`). `app.py` muss
+nicht geändert werden.
 
-```python
-VAULT_PATH = '/home/pi/repair-cafe/vault/20-Bereiche/Repair-Cafe'
-```
+| Variable | Bedeutung | Standard |
+|---|---|---|
+| `VAULT_PATH` | Ordner, der angezeigt wird. Relative Pfade gelten ab dem Ordner von `app.py` | keiner, Pflicht |
+| `VAULT_TITLE` | Überschrift und Seitentitel | Name des Ordners |
+| `PORT` | Port | `8054` |
+| `HOST` | Adresse, auf der der Dienst lauscht | `0.0.0.0` (ganzes Netz) |
+
+Das Menü zeigt die Ordner der obersten Ebene von `VAULT_PATH`, in denen Markdown-Dateien liegen. Gibt es dort eine `00-Uebersicht.md`, ist sie die
+Startseite.
 
 ## 🔧 Systemd-Service installieren
 
+`vault-renderer.service` ist eine Vorlage. Der erste Befehl setzt den eigenen Benutzer und den aktuellen Ordner ein:
+
 ```bash
-sudo cp vault-renderer.service /etc/systemd/system/
+sed "s|@USER@|$USER|; s|@DIR@|$PWD|" vault-renderer.service | sudo tee /etc/systemd/system/vault-renderer.service
 sudo systemctl daemon-reload
 sudo systemctl enable vault-renderer
 sudo systemctl start vault-renderer
@@ -63,9 +74,9 @@ sudo systemctl start vault-renderer
 # In einem Projekt hinzufügen
 git submodule add git@github.com:robotfreak/vault-renderer.git
 
-# Config anpassen (app.py)
-# - VAULT_PATH auf lokalen Vault zeigen lassen
-# - Port anpassen (z.B. 8053, 8054, etc.)
+cd vault-renderer
+cp .env.example .env
+# In .env VAULT_PATH auf den Vault des Projekts zeigen lassen und PORT wählen (z. B. 8053, 8054)
 ```
 
 ## 🎯 Projekte die vault-renderer verwenden
